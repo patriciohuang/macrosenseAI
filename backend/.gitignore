@@ -1,0 +1,40 @@
+# Composer dependencies
+app/vendor/
+
+# Uploads and user-generated content
+app/uploads/
+
+# Environment and configuration files
+.env
+.env.local
+.env.production
+
+# IDE and system files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Cache and temporary files
+app/cache/
+app/tmp/
+var/cache/
+
+# Docker-related
+.dockerignore
+
+# Database files (if local development)
+*.sqlite
+*.db
+
+# Node modules (if using frontend build tools)
+node_modules/
+
+# Build artifacts
+dist/
+build/
