@@ -156,10 +156,7 @@ async function analyze() {
             form.append('image_base64', base64)
         }
         result.value = await store.analyzeMeal(form)
-        console.log(result.value)
     } catch (e) {
-    console.error("DEBUG ERROR:", e); // This will show you the status code (401, 500, etc.)
-    console.log("Error Response Data:", e.response?.data); // This shows the PHP error message
     error.value = 'Analysis failed: ' + (e.response?.data?.error || 'Unknown error');
 }finally {
         loading.value = false

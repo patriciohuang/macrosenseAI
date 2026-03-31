@@ -6,6 +6,7 @@ import RegisterView from '../views/RegisterView.vue'
 import AnalyzeView  from '../views/AnalyzeView.vue'
 import HistoryView  from '../views/HistoryView.vue'
 import DailyView    from '../views/DailyView.vue'
+import GoalsView    from '../views/GoalsView.vue'
 
 const routes = [
   { path: '/',          redirect: '/analyze' },
@@ -14,6 +15,7 @@ const routes = [
   { path: '/analyze',   component: AnalyzeView,  meta: { auth: true } },
   { path: '/history',   component: HistoryView,  meta: { auth: true } },
   { path: '/daily',     component: DailyView,    meta: { auth: true } },
+  { path: '/goals',     component: GoalsView,    meta: { auth: true } },
 ]
 
 const router = createRouter({

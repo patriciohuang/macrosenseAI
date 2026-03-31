@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Meal;
 use App\Repositories\IMealRepository;
+use App\Exceptions\MealAnalysisException;
+use App\Exceptions\DatabaseException;
 use Exception;
 
 class MealService implements IMealService
@@ -17,43 +19,39 @@ class MealService implements IMealService
         $this->mealRepository = $mealRepository;
     }
 
-    /**
-     * Main entry point for the Controller to analyze and save a meal.
-     */
     public function analyze(int $userId, string $filepath, string $filename): Meal
     {
-        // 1. Get Macros from AI
         $macros = $this->fetchMacrosFromAI($filepath);
 
         if (!$macros) {
             // Clean up temporary file even if AI analysis fails
             $this->cleanupTemporaryFile($filepath);
-            throw new Exception('AI analysis failed to produce valid macro data.');
+            throw MealAnalysisException::aiAnalysisFailed();
         }
 
-        // 2. Persist to Database via Repository
-        $meal = $this->mealRepository->create(
-            $userId,
-            $macros['name'] ?? 'Meal',
-            $macros['calories'],
-            $macros['carbs'],
-            $macros['protein'],
-            $macros['fat']
-        );
+        try {
+            $meal = $this->mealRepository->create(
+                $userId,
+                $macros['name'] ?? 'Meal',
+                $macros['calories'],
+                $macros['carbs'],
+                $macros['protein'],
+                $macros['fat']
+            );
+        } catch (Exception $e) {
+            $this->cleanupTemporaryFile($filepath);
+            throw DatabaseException::creationFailed($e->getMessage());
+        }
 
-        // 3. Clean up temporary file after successful save
         $this->cleanupTemporaryFile($filepath);
 
         return $meal;
     }
 
-    /**
-     * The single "Private" source of truth for Ollama communication.
-     */
     private function fetchMacrosFromAI(string $filepath): ?array
     {
         if (!file_exists($filepath)) {
-            throw new Exception("Image file not found at: $filepath");
+            throw MealAnalysisException::fileNotFound($filepath);
         }
 
         $resizedPath = $this->resizeImage($filepath);
@@ -82,21 +80,18 @@ class MealService implements IMealService
         $response = curl_exec($ch);
 
         if (curl_errno($ch)) {
-            throw new Exception("CURL Error: " . curl_error($ch));
+            throw MealAnalysisException::networkError(curl_error($ch));
         }
 
         $info = curl_getinfo($ch);
         if ($info['http_code'] !== 200) {
             $errorData = json_decode($response, true);
-            throw new Exception("Ollama Error (" . $info['http_code'] . "): " . ($errorData['error'] ?? 'Runner failure'));
+            throw MealAnalysisException::aiServiceError($info['http_code'], $errorData['error'] ?? null);
         }
 
         return $this->parseAIContent($response);
     }
 
-    /**
-     * Logic to clean and extract data from the AI string.
-     */
     private function parseAIContent(string $rawResponse): ?array
     {
         $data = json_decode($rawResponse, true);
@@ -110,21 +105,9 @@ class MealService implements IMealService
             return [
                 'name'     => (string) $json['name'] ?? 'Meal',
                 'calories' => (int) $json['calories'],
-                'carbs'    => (int) ($json['carbs'] ?? 0),
-                'protein'  => (int) ($json['protein'] ?? 0),
-                'fat'      => (int) ($json['fat'] ?? 0),
-            ];
-        }
-
-        // Final Fallback: Regex if the AI ignores JSON instructions
-        preg_match('/Calories:?\s*(\d+)/i', $content, $matches);
-        if (isset($matches[1])) {
-            return [
-                'name'     => (string) $matches[1],
-                'calories' => (int) $matches[1],
-                'carbs'    => 0,
-                'protein'  => 0,
-                'fat'      => 0,
+                'carbs'    => $json['carbs'] ?? 0,
+                'protein'  => $json['protein'] ?? 0,
+                'fat'      => $json['fat'] ?? 0,
             ];
         }
 
@@ -155,24 +138,19 @@ class MealService implements IMealService
         return $filepath;
     }
 
-    /**
-     * Clean up temporary files after processing
-     */
     private function cleanupTemporaryFile(string $filepath): void
     {
-        // Clean up main file if it exists
+        // Always try to delete the original file
         if (file_exists($filepath)) {
             unlink($filepath);
         }
 
-        // Clean up resized version if it exists
+        // Always try to delete the resized version (if it exists)
         $resizedPath = $filepath . '_resized.jpg';
         if (file_exists($resizedPath)) {
             unlink($resizedPath);
         }
     }
-
-    // --- Boilerplate Repository Passthroughs ---
 
     public function getAll(int $userId, array $filters = []): array
     {

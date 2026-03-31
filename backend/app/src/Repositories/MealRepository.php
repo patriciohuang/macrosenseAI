@@ -14,16 +14,15 @@ class MealRepository extends Repository implements IMealRepository
         $params = [':user_id' => $userId];
 
         if (!empty($filters['date'])) {
-            $where[]         = 'DATE(eaten_at) = :date';
+            $where[] = 'DATE(eaten_at) = :date';
             $params[':date'] = $filters['date'];
         }
         if (!empty($filters['search'])) {
             $where[] = 'meal_name LIKE :search';
-            // The % signs allow partial matching
             $params[':search'] = '%' . $filters['search'] . '%';
         }
 
-        $limit  = isset($filters['limit'])  ? (int) $filters['limit']  : 20;
+        $limit  = isset($filters['limit'])  ? (int) $filters['limit']  : 10;
         $offset = isset($filters['offset']) ? (int) $filters['offset'] : 0;
 
         $sql  = 'SELECT * FROM meals WHERE ' . implode(' AND ', $where);
@@ -99,11 +98,18 @@ class MealRepository extends Repository implements IMealRepository
     public function dailyTotals(int $userId, string $date): array
     {
         $stmt = $this->getConnection()->prepare(
-            'SELECT SUM(calories) as calories, SUM(carbs) as carbs,
-                    SUM(protein) as protein, SUM(fat) as fat
+            'SELECT CAST(SUM(calories) AS SIGNED) as calories, CAST(SUM(carbs) AS SIGNED) as carbs,
+                    CAST(SUM(protein) AS SIGNED) as protein, CAST(SUM(fat) AS SIGNED) as fat
              FROM meals WHERE user_id = :user_id AND DATE(eaten_at) = :date'
         );
         $stmt->execute([':user_id' => $userId, ':date' => $date]);
-        return $stmt->fetch();
+        $result = $stmt->fetch();
+
+        return [
+            'calories' => (int) ($result['calories'] ?? 0),
+            'carbs' => (int) ($result['carbs'] ?? 0),
+            'protein' => (int) ($result['protein'] ?? 0),
+            'fat' => (int) ($result['fat'] ?? 0)
+        ];
     }
 }

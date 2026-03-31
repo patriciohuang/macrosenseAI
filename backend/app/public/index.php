@@ -22,8 +22,10 @@ use App\Core\Container;
 $container = new Container();
 $container->bind('App\Repositories\IUserRepository', 'App\Repositories\UserRepository');
 $container->bind('App\Repositories\IMealRepository', 'App\Repositories\MealRepository');
+$container->bind('App\Repositories\IGoalRepository', 'App\Repositories\GoalRepository');
 $container->bind('App\Services\IUserService',        'App\Services\UserService');
 $container->bind('App\Services\IMealService',        'App\Services\MealService');
+$container->bind('App\Services\IGoalService',        'App\Services\GoalService');
 
 // Define routes
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
@@ -35,6 +37,11 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('GET',    '/api/meals/{id}',   ['App\Controllers\MealController', 'show']);
     $r->addRoute('PUT',    '/api/meals/{id}',   ['App\Controllers\MealController', 'update']);
     $r->addRoute('DELETE', '/api/meals/{id}',   ['App\Controllers\MealController', 'destroy']);
+
+    $r->addRoute('GET',    '/api/goals',        ['App\Controllers\GoalController', 'index']);
+    $r->addRoute('POST',   '/api/goals',        ['App\Controllers\GoalController', 'store']);
+    $r->addRoute('PUT',    '/api/goals',        ['App\Controllers\GoalController', 'update']);
+    $r->addRoute('DELETE', '/api/goals',        ['App\Controllers\GoalController', 'destroy']);
 });
 
 // Dispatch

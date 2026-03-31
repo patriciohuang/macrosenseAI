@@ -40,7 +40,7 @@ export const useMealStore = defineStore('meals', () => {
         loading.value = true
         error.value = null
         try {
-            const res = await axios.get(`/api/meals?date=${date}`, { headers: getHeaders() })
+            const res = await axios.get(`/api/meals?date=${date}&totals=true`, { headers: getHeaders() })
             dailyTotals.value = res.data
         } catch (e) {
             error.value = 'Failed to fetch daily totals'
@@ -54,7 +54,6 @@ export const useMealStore = defineStore('meals', () => {
         error.value = null
         try {
             const res = await axios.post('/api/meals', formData, { headers: getHeaders() })
-            console.log("Full Response:", res);
             meals.value.unshift(res.data)
             return res.data
         } catch (e) {

@@ -7,6 +7,7 @@
           <RouterLink to="/analyze" class="nav-link">📸 Analyze</RouterLink>
           <RouterLink to="/history" class="nav-link">📋 History</RouterLink>
           <RouterLink to="/daily"   class="nav-link">📊 Daily</RouterLink>
+          <RouterLink to="/goals"   class="nav-link">🎯 Goals</RouterLink>
         </div>
         <button @click="handleLogout" class="text-sm text-gray-500 hover:text-red-500">
           Logout
