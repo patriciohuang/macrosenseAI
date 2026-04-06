@@ -16,7 +16,6 @@
     </div>
 
     <div v-else>
-      <!-- View Mode -->
       <div v-if="!isEditing" class="goals-display">
         <div class="goal-item">
           <span class="label">Calories:</span>
@@ -36,7 +35,6 @@
         </div>
       </div>
 
-      <!-- Edit Mode -->
       <form v-else @submit.prevent="saveGoals" class="goals-form">
         <div class="form-group">
           <label for="calories">Calories (kcal)</label>

@@ -98,7 +98,7 @@ class MealController
         $uploadDir = '/app/uploads/';
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
 
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+        $allowedExtensions = ['jpg', 'jpeg', 'png'];
 
         // Standard File Upload
         if ($file && !empty($file['tmp_name'])) {

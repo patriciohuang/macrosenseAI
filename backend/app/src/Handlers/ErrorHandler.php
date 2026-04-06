@@ -10,9 +10,6 @@ use Exception;
 
 class ErrorHandler
 {
-    /**
-     * Handle exceptions and send appropriate JSON response
-     */
     public static function handle(Exception $e): void
     {
         $statusCode = 500;
@@ -50,9 +47,6 @@ class ErrorHandler
         echo json_encode(['error' => $message]);
     }
 
-    /**
-     * Handle authentication specifically for routes that need it
-     */
     public static function handleAuth(callable $callback): void
     {
         try {
@@ -62,9 +56,6 @@ class ErrorHandler
         }
     }
 
-    /**
-     * Handle public routes (no authentication required)
-     */
     public static function handlePublic(callable $callback): void
     {
         try {

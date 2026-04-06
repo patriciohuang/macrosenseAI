@@ -97,7 +97,6 @@ class MealService implements IMealService
         $data = json_decode($rawResponse, true);
         $content = $data['message']['content'] ?? '';
 
-        // Clean common AI formatting like ```json ... ```
         $cleanContent = str_replace(['```json', '```'], '', $content);
         $json = json_decode(trim($cleanContent), true);
 
@@ -114,14 +113,12 @@ class MealService implements IMealService
         return null;
     }
 
-    // Resize image before sending to Ollama to reduce memory usage
     private function resizeImage(string $filepath): string
     {
         $image = imagecreatefromstring(file_get_contents($filepath));
         $width  = imagesx($image);
         $height = imagesy($image);
 
-        // Max 800px wide
         if ($width > 800) {
             $newWidth  = 800;
             $newHeight = (int) ($height * 800 / $width);

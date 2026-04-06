@@ -12,7 +12,6 @@
     <span class="text-gray-400 text-xs">{{ unit }}</span>
     <span class="text-gray-500 text-xs font-medium">{{ label }}</span>
     
-    <!-- Progress bar -->
     <div v-if="showProgress && goal" class="w-full mt-2">
       <div class="w-full bg-gray-200 rounded-full h-2">
         <div 

@@ -23,7 +23,6 @@ const router = createRouter({
   routes
 })
 
-// Navigation guard
 router.beforeEach((to) => {
   const auth = useAuthStore()
   if (to.meta.auth && !auth.token) return '/login'
